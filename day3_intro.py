@@ -1,0 +1,6 @@
+name = input("你叫什么名字? ")
+age = int(input("你今年几岁？"))
+print(f"你好,{name}, 你今年 {age} 岁，明年{age + 1} 岁。")
+goal = input("你今天的学习目标是什么？")
+hours = float(input("你今天计划学习几小时？"))
+print(f"目标：{goal}, 按这个节奏一周能学 {hours * 7} 小时。")
