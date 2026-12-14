@@ -9,8 +9,19 @@
 
 # print(profit(150, 280, 12))
 # print(profit(190, 220, 12))
+import json
+def save_records():
+    with open("records.json", "w", encoding="utf-8") as f:
+        json.dump(records, f, ensure_ascii=False)
 
-records = []
+def load_records():
+    try:
+        with open("records.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+    
+records = load_records()
 
 def add_record():
     topic = input("请输入学习主题：")
@@ -20,6 +31,7 @@ def add_record():
         print("请输入一个有效的数字。")
         return
     records.append({"topic": topic, "hours": hours})
+    save_records()
     print("记录已添加。")
 
 def show_records():
@@ -40,6 +52,7 @@ def delete_record():
             i = int(input("请输入要删除的记录编号：")) - 1
             if 0 <= i < len(records):
                 del records[i]
+                save_records()
                 print("记录已删除。")
             else:
                 print("无效的编号。")
