@@ -43,13 +43,26 @@
     <input type="text" id="topic" placeholder="输入学习主题">
     <button id="addBtn">点我</button>
 <script>
+   let records = JSON.parse(localStorage.getItem('records')) || [];
+
+    function render() {
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        records.forEach(function(r) {
+            const li = document.createElement('li');
+            li.textContent = r;
+            list.appendChild(li);
+        });
+    }
+    render();
+
     const btn = document.getElementById('addBtn');
     btn.addEventListener("click", function(){
         const topic = document.getElementById('topic').value;
         if (topic === "") return;
-        const li = document.createElement('li');
-        li.textContent = topic;
-        document.getElementById('list').appendChild(li);
+        records.push(topic);
+        localStorage.setItem('records', JSON.stringify(records));
+        render();
         document.getElementById('topic').value = "";
     });
 </script>
