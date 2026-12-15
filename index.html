@@ -34,13 +34,24 @@
     <h1>Zavier 的学习之旅</h1>
     <p>电子信息专业，正在学 AI 应用开发。</p>
     <h2>已完成</h2>
-    <ul>
+    <ul id="list">
        <li>学习 Python 基础</li>
        <li>第一次调用 AI 接口</li>
     </ul>
     <a href="https://github.com/Zay6862">我的 GitHub</a>
     <br>
-    <input type="text" placeholder="输入学习主题">
-    <button>点我</button>
+    <input type="text" id="topic" placeholder="输入学习主题">
+    <button id="addBtn">点我</button>
+<script>
+    const btn = document.getElementById('addBtn');
+    btn.addEventListener("click", function(){
+        const topic = document.getElementById('topic').value;
+        if (topic === "") return;
+        const li = document.createElement('li');
+        li.textContent = topic;
+        document.getElementById('list').appendChild(li);
+        document.getElementById('topic').value = "";
+    });
+</script>
 </body>
 </html>    
