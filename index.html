@@ -38,6 +38,11 @@
         border-radius: 6px;
         cursor: pointer;
     }
+    #chatBox .bubble { padding: 8px 12px; border-radius: 12px; margin: 6px 0; max-width: 80%; width: fit-content; }
+    #chatBox .bubble.me { background: #dbeafe; margin-left: auto; }
+    #chatBox .bubble.ai { background: #e5e7eb; }
+    #chatBox .bubble p { margin: 4px 0; }
+    #chatBox pre { background: #1f2937; color: #f9fafb; padding: 10px; border-radius: 8px; overflow-x: auto; }
     input {
         padding: 8px;
         border: 1px solid #ccc;
@@ -47,6 +52,13 @@
 </head>
 <body>
     <h1>Zavier 的学习之旅</h1>
+    <div id="loginBox" style="text-align:center; margin-top:80px;">
+        <h2>请登录</h2>
+        <input type="password" id="passwordInput" placeholder="访问密码">
+        <button id="loginBtn">登录</button>
+        <p id="loginError" style="color:red;"></p>
+    </div>
+    <div id="mainContent" style="display:none;">
     <p>电子信息专业，正在学 AI 应用开发。</p>
     <h2>已完成</h2>
     <input type="text" id="search" placeholder="搜索主题">
@@ -60,8 +72,29 @@
     <input type="text" id="topic" placeholder="输入学习主题">
     <input type="number" id="hours" placeholder="时长(小时)" style="width:90px">
     <button id="addBtn">点我</button>
+    <h2>AI 学习助手</h2>
+    <div id="chatBox"></div>
+    <input type="text" id="chatInput" placeholder="问 AI 一个问题" style="width:70%">
+    <button id="chatBtn">发送</button>
+    <button id="summaryBtn">AI 总结我的学习</button>
+    <button id="clearChatBtn">清空对话</button>
+    <button id="logoutBtn">退出登录</button>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script>
    let records = [];
+    let password = localStorage.getItem('password') || '';
+    function apiFetch(url, options) {
+        options = options || {};
+        options.headers = options.headers || {};
+        options.headers['x-password'] = password;
+        return fetch(url, options).then(function(res) {
+            if (res.status === 401) {
+                document.getElementById('loginBox').style.display = 'block';
+            }
+            return res;
+        });
+    }
 
     function render() {
     records.sort(function(a, b) { return b.id - a.id; });
@@ -81,7 +114,7 @@
         del.textContent = '删除';
         del.className = 'del-btn';
         del.addEventListener('click', function() {
-            fetch(API + '/records/' + r.id, { method: 'DELETE' })
+            apiFetch(API + '/records/' + r.id, { method: 'DELETE' })
             .then(function() {
                 records = records.filter(function(x) { return x.id !== r.id; });
                 render();
@@ -92,7 +125,7 @@
         edit.addEventListener('click', function() {
             document.getElementById('topic').value = r.topic;
             document.getElementById('hours').value = r.hours;
-            fetch(API + '/records/' + r.id, { method: 'DELETE' })
+            apiFetch(API + '/records/' + r.id, { method: 'DELETE' })
             .then(function() {
                 records = records.filter(function(x) { return x.id !== r.id; });
                 render();
@@ -107,9 +140,34 @@
     document.getElementById('stats').textContent = '共 ' + filtered.length + ' 条记录，累计 ' + total + ' 小时';
 }
     const API = 'http://112.124.9.26:8000';
-    fetch(API + '/records')
+    function showMain() {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+    }
+    document.getElementById('loginBtn').addEventListener('click', function() {
+        password = document.getElementById('passwordInput').value;
+        fetch(API + '/records', { headers: { 'x-password': password } })
+        .then(function(res) {
+            if (res.status === 401) {
+                document.getElementById('loginError').textContent = '密码错误';
+            } else {
+                localStorage.setItem('password', password);
+                location.reload();
+            }
+        });
+    });
+    document.getElementById('passwordInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        localStorage.removeItem('password');
+        location.reload();
+    });
+    apiFetch(API + '/records')
         .then(function(res) { return res.json(); })
-        .then(function(data) { records = data; render(); });
+        .then(function(data) {
+            if (Array.isArray(data)) { records = data; showMain(); render(); }
+        });
 
     const btn = document.getElementById('addBtn');
     btn.addEventListener("click", function(){
@@ -118,7 +176,7 @@
         const hours = parseFloat(document.getElementById('hours').value) || 0;
         const now = new Date();
         const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-        fetch(API + '/records', {
+        apiFetch(API + '/records', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ topic: topic, hours: hours, date: dateStr })
@@ -131,6 +189,64 @@
         });
     });
     document.getElementById('search').addEventListener('input', render);
+    document.getElementById('summaryBtn').addEventListener('click', function() {
+        const box = document.getElementById('chatBox');
+        box.innerHTML += '<p>AI 总结中...</p>';
+        const text = records.map(function(r) { return r.date + ' ' + r.topic + ' ' + r.hours + '小时'; }).join('\n');
+        apiFetch(API + '/chat2', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: '这是我的学习记录，帮我总结并给建议：\n' + text }] })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) { box.lastChild.textContent = 'AI 总结：' + data.reply; });
+    });
+    document.getElementById('clearChatBtn').addEventListener('click', function() {
+        chatHistory = [];
+        localStorage.removeItem('chatHistory');
+        document.getElementById('chatBox').innerHTML = '';
+    });
+    document.getElementById('chatInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') document.getElementById('chatBtn').click();
+    });
+    document.getElementById('topic').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') document.getElementById('addBtn').click();
+    });
+    let chatHistory = JSON.parse(localStorage.getItem('chatHistory')) || [];
+    chatHistory.forEach(function(m) {
+        document.getElementById('chatBox').innerHTML += '<div class="bubble ' + (m.role === 'user' ? 'me' : 'ai') + '">' + (m.role === 'user' ? m.content : marked.parse(m.content)) + '</div>';
+    });
+    document.getElementById('chatBtn').addEventListener('click', function() {
+        const q = document.getElementById('chatInput').value;
+        if (q === '') return;
+        const box = document.getElementById('chatBox');
+        box.innerHTML += '<div class="bubble me">' + q + '</div><div class="bubble ai">AI 思考中...</div>';
+        chatHistory.push({ role: 'user', content: q });
+        document.getElementById('chatInput').value = '';
+        apiFetch(API + '/chat_stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: chatHistory })
+        })
+        .then(async function(res) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let reply = '';
+            box.lastChild.textContent = '';
+            while (true) {
+                const part = await reader.read();
+                if (part.done) break;
+                reply += decoder.decode(part.value);
+                box.lastChild.innerHTML = marked.parse(reply);
+            }
+            chatHistory.push({ role: 'assistant', content: reply });
+            localStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+        })
+        .catch(function() {
+            box.lastChild.textContent = '出错了，请重试';
+            chatHistory.pop();
+        });
+    });
 </script>
 </body>
 </html>    

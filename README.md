@@ -1,23 +1,23 @@
 # My Tech Journey
 
-这是我的 60 天 AI 应用开发学习记录， 从 2026-12-10 开始。
+60 天 AI 应用开发学习项目，从 2026-12-10 开始。
 
-## 目标
+## 在线访问
+http://112.124.9.26 （需要访问密码）
 
-- 掌握 AI 应用开发与软件工程基础
-- 完成个人学习平台 My Tech Journey 并上线
-- 逐步具备独立开发产品的能力
- 
- ## 学习记录
-
- 详细记录见 [学习记录.md](学习记录.md)
-
- ## 在线访问
-https://zay6862.github.io/my-tech-journey/
-
-## 技术
-HTML / CSS / JavaScript / localStorage
+## 技术栈
+- 前端：HTML / CSS / JavaScript / marked
+- 后端：Python / FastAPI / Uvicorn
+- 数据库：SQLite
+- AI：智谱 GLM-4-Flash API
+- 部署：阿里云轻量服务器 / Nginx / systemd / cron 备份
 
 ## 功能
-- 添加学习记录（主题、时长、日期）
-- 搜索过滤、删除记录、累计统计
+- 学习记录增删改查、搜索、统计
+- AI 学习助手：多轮对话、流式输出、Markdown 渲染
+- AI 总结学习记录
+- 密码登录保护
+- 对话历史本地保存
+
+## 学习记录
+详细记录见 [学习记录.md](学习记录.md)
