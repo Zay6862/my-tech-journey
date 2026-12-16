@@ -61,9 +61,10 @@
     <input type="number" id="hours" placeholder="时长(小时)" style="width:90px">
     <button id="addBtn">点我</button>
 <script>
-   let records = JSON.parse(localStorage.getItem('records')) || [];
+   let records = [];
 
     function render() {
+    records.sort(function(a, b) { return b.id - a.id; });
     const list = document.getElementById('list');
     list.innerHTML = '';
     const keyword = document.getElementById('search').value;
@@ -80,10 +81,24 @@
         del.textContent = '删除';
         del.className = 'del-btn';
         del.addEventListener('click', function() {
-            records = records.filter(function(x) { return x.id !== r.id; });
-            localStorage.setItem('records', JSON.stringify(records));
-            render();
+            fetch(API + '/records/' + r.id, { method: 'DELETE' })
+            .then(function() {
+                records = records.filter(function(x) { return x.id !== r.id; });
+                render();
+            });
         });
+        const edit = document.createElement('button');
+        edit.textContent = '编辑';
+        edit.addEventListener('click', function() {
+            document.getElementById('topic').value = r.topic;
+            document.getElementById('hours').value = r.hours;
+            fetch(API + '/records/' + r.id, { method: 'DELETE' })
+            .then(function() {
+                records = records.filter(function(x) { return x.id !== r.id; });
+                render();
+            });
+        });
+        li.appendChild(edit);
         li.appendChild(del);
         list.appendChild(li);
     });
@@ -91,7 +106,10 @@
     filtered.forEach(function(r) { total += r.hours; });
     document.getElementById('stats').textContent = '共 ' + filtered.length + ' 条记录，累计 ' + total + ' 小时';
 }
-    render();
+    const API = 'http://112.124.9.26:8000';
+    fetch(API + '/records')
+        .then(function(res) { return res.json(); })
+        .then(function(data) { records = data; render(); });
 
     const btn = document.getElementById('addBtn');
     btn.addEventListener("click", function(){
@@ -100,10 +118,17 @@
         const hours = parseFloat(document.getElementById('hours').value) || 0;
         const now = new Date();
         const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
-        records.push({ id: Date.now(), topic: topic, hours: hours, date: dateStr });
-        localStorage.setItem('records', JSON.stringify(records));
-        render();
-        document.getElementById('topic').value = "";
+        fetch(API + '/records', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: topic, hours: hours, date: dateStr })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(newRecord) {
+            records.push(newRecord);
+            render();
+            document.getElementById('topic').value = "";
+        });
     });
     document.getElementById('search').addEventListener('input', render);
 </script>
