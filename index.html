@@ -68,6 +68,11 @@
     list.innerHTML = '';
     const keyword = document.getElementById('search').value;
     const filtered = records.filter(function(r) { return r.topic.includes(keyword); });
+    if (filtered.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = '还没有记录，在下面添加第一条吧';
+    list.appendChild(li);
+}
     filtered.forEach(function(r, i) {
         const li = document.createElement('li');
         li.textContent = r.topic + ' · ' + r.hours + '小时 · ' + r.date + ' ';
