@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小茶同学 AI 客服演示</title>
+<style>body{font-family:sans-serif;max-width:600px;margin:20px auto;padding:0 16px;background:#f9fafb}
+h1{font-size:22px}.bubble{padding:10px 14px;border-radius:12px;margin:8px 0;width:fit-content;max-width:85%}
+.me{background:#2563eb;color:#fff;margin-left:auto}.ai{background:#e5e7eb}
+input{width:75%;padding:10px;border:1px solid #ddd;border-radius:8px}button{padding:10px 16px;background:#2563eb;color:#fff;border:0;border-radius:8px}
+.tag{display:inline-block;background:#fff;border:1px solid #ddd;border-radius:16px;padding:6px 12px;margin:4px;cursor:pointer;font-size:14px}</style></head>
+<body><h1>🧋 小茶同学 · AI 客服</h1><p>演示店：问我菜单、价格、营业时间、配送</p>
+<div><span class="tag" onclick="ask('有什么招牌？')">有什么招牌？</span><span class="tag" onclick="ask('珍珠奶茶多少钱？')">珍珠奶茶多少钱？</span><span class="tag" onclick="ask('几点关门？')">几点关门？</span><span class="tag" onclick="ask('能外卖吗？')">能外卖吗？</span></div>
+<div id="box"><div class="bubble ai">你好，我是小茶同学的 AI 客服，只根据本店资料回答。</div></div>
+<input id="q" placeholder="输入问题"><button onclick="ask(document.getElementById('q').value)">发送</button>
+<script>
+function ask(q){if(!q)return;const box=document.getElementById('box');
+box.innerHTML+='<div class="bubble me">'+q+'</div><div class="bubble ai">思考中...</div>';
+document.getElementById('q').value='';
+fetch('/ask_demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})})
+.then(r=>r.json()).then(d=>{box.lastChild.textContent=d.reply;window.scrollTo(0,document.body.scrollHeight);})
+.catch(()=>{box.lastChild.textContent='出错了，请重试';});}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')ask(e.target.value);});
+</script></body></html>

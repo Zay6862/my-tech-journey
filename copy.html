@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>闲鱼文案生成器</title><style>body{font-family:sans-serif;max-width:560px;margin:20px auto;padding:0 16px;background:#f9fafb}
+label{display:block;margin:10px 0 4px}input,textarea{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{padding:10px 16px;background:#2563eb;color:#fff;border:0;border-radius:8px;margin-top:12px}
+#out{white-space:pre-wrap;background:#fff;padding:14px;border-radius:12px;margin-top:16px;line-height:1.7}</style></head>
+<body><h1>闲鱼文案生成器</h1>
+<label>商品名</label><input id="name" placeholder="如 WD My Passport 2TB 移动硬盘">
+<label>成色/情况</label><input id="cond" placeholder="如 9成新，健康度100%，通电8小时">
+<label>价格</label><input id="price" placeholder="如 280包邮">
+<button onclick="gen()">生成文案</button><button onclick="copyOut()">复制</button>
+<div id="out"></div>
+<script>
+function gen(){const n=nameEl.value,c=condEl.value,p=priceEl.value;
+outEl.textContent='生成中...';
+fetch('/chat2',{method:'POST',headers:{'Content-Type':'application/json','x-password':localStorage.getItem('password')||''},
+body:JSON.stringify({messages:[{role:'user',content:'帮我写闲鱼二手商品文案，标题一行加描述，真实不夸大，突出成色和性价比，结尾写包邮和爽快可小刀。商品：'+n+'，情况：'+c+'，价格：'+p}]})})
+.then(r=>r.json()).then(d=>{outEl.textContent=d.reply;}).catch(()=>{outEl.textContent='先去主页登录一次';});}
+function copyOut(){const t=document.createElement('textarea');t.value=outEl.textContent;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('已复制');}
+const nameEl=document.getElementById('name'),condEl=document.getElementById('cond'),priceEl=document.getElementById('price'),outEl=document.getElementById('out');
+</script></body></html>
